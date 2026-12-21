@@ -1,0 +1,77 @@
+{
+  "name": "chuanjian-editor",
+  "productName": "川笺",
+  "version": "1.0.0",
+  "private": true,
+  "description": "川笺 · 一张护眼、安静、对超大文本毫无畏惧的本地文字工作台",
+  "main": "electron/main.cjs",
+  "author": "Chuanjian",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently -k \"vite --host 127.0.0.1 --strictPort\" \"wait-on tcp:127.0.0.1:5173 && electron . --dev\"",
+    "build": "vite build",
+    "start": "electron .",
+    "test": "node --test tests/engine.test.cjs tests/core.test.cjs",
+    "bench": "node scripts/bench.cjs",
+    "test:e2e": "node tests/e2e.cjs",
+    "icon": "node scripts/build-icon.cjs",
+    "dist": "npm run build && electron-builder --win --x64",
+    "dist:dir": "npm run build && electron-builder --win --x64 --dir"
+  },
+  "dependencies": {
+    "iconv-lite": "^0.6.3",
+    "markdown-it": "^14.1.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "electron": "37.2.6",
+    "electron-builder": "^26.0.12",
+    "playwright-core": "^1.54.2",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.5",
+    "wait-on": "^8.0.4"
+  },
+  "build": {
+    "appId": "com.chuanjian.editor",
+    "productName": "川笺",
+    "compression": "normal",
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Chuanjian-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "川笺",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052"
+    }
+  }
+}

@@ -1,0 +1,398 @@
+/* ============================================================
+   川笺 · 编辑器舞台（VirtualEditor / HugeAdapter 共用）
+   ============================================================ */
+
+.editor-mount > .ed-shell,
+.editor-mount > .huge-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.ed-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg-paper);
+  color: var(--ink);
+  font-family: var(--ed-font-family, var(--serif-font));
+  font-size: var(--ed-font-size, 17px);
+  letter-spacing: var(--ed-letter-spacing, 0);
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ed-shell:focus,
+.ed-shell:focus-visible {
+  outline: none;
+}
+
+/* 纸面宽度：收窄编辑壳并居中，布局按真实宽度重新折行 */
+.ed-shell[data-paper-width="medium"] {
+  max-width: 1080px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ed-shell[data-paper-width="narrow"] {
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------------- 行号槽 ---------------- */
+.ed-gutter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--gutter-w, 64px);
+  z-index: 2;
+  overflow: hidden;
+  background: var(--gutter-bg);
+  border-right: 1px solid var(--line-soft);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ed-gutter-inner {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ed-gutter-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding-right: 12px;
+  text-align: right;
+  white-space: nowrap;
+  font-family: var(--ed-font-family, var(--serif-font));
+  font-size: calc(var(--ed-font-size, 17px) * 0.76);
+  color: var(--ink-3);
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.ed-gutter-row.is-active {
+  color: var(--accent);
+  opacity: 1;
+  font-weight: 600;
+}
+
+.ed-gutter-row.is-dot {
+  opacity: 0.36;
+  padding-right: 16px;
+}
+
+.ed-shell.no-gutter .ed-gutter {
+  display: none;
+}
+
+/* ---------------- 文本行层 ---------------- */
+.ed-rows-viewport {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gutter-w, 0px);
+  right: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.ed-rows {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 100%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.ed-row {
+  position: absolute;
+  left: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  white-space: pre;
+  color: var(--ink);
+  font-family: var(--ed-font-family, var(--serif-font));
+  font-size: var(--ed-font-size, 17px);
+  letter-spacing: var(--ed-letter-spacing, 0);
+  font-variant-ligatures: none;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  pointer-events: none;
+  tab-size: var(--tab-size, 4);
+  -moz-tab-size: var(--tab-size, 4);
+}
+
+.ed-shell.focus-dim .ed-row:not(.is-current) {
+  opacity: 0.26;
+}
+
+/* 语法高亮令牌 */
+.tk-k { color: var(--syn-key); }
+.tk-s { color: var(--syn-str); }
+.tk-n { color: var(--syn-num); }
+.tk-c { color: var(--syn-com); }
+.tk-t { color: var(--syn-tag); }
+.tk-f { color: var(--syn-fn); }
+.tk-l { color: var(--syn-lit); font-weight: 600; }
+
+/* ---------------- 覆盖层：当前行 / 选区 / 命中 / 光标 ---------------- */
+.ed-overlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--gutter-w, 0px);
+  right: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.ed-active-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--active-line);
+  pointer-events: none;
+}
+
+.ed-selection {
+  position: absolute;
+  background: var(--sel);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.ed-match {
+  position: absolute;
+  background: var(--match);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 42%, transparent);
+  pointer-events: none;
+}
+
+.ed-match.is-current {
+  background: var(--match-current);
+  box-shadow: 0 0 0 1.5px var(--accent), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.ed-caret {
+  position: absolute;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+  animation: caretBlink 1.15s steps(1) infinite;
+}
+
+.ed-caret.typing {
+  animation: none;
+}
+
+.ed-shell:not(.is-focused) .ed-caret {
+  display: none;
+}
+
+/* ---------------- 输入法代理 textarea ---------------- */
+.ed-ime {
+  position: absolute;
+  z-index: 4;
+  width: 2px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  opacity: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-family: var(--ed-font-family, var(--serif-font));
+  font-size: var(--ed-font-size, 17px);
+  line-height: var(--line-h, 32px);
+  white-space: pre;
+  pointer-events: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---------------- 滚动层（位于最上层，透明） ---------------- */
+.ed-scroller {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--gutter-w, 0px);
+  z-index: 5;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  outline: none;
+  scrollbar-gutter: auto;
+}
+
+.ed-shell.no-gutter .ed-scroller {
+  left: 0;
+}
+
+.ed-spacer {
+  width: 1px;
+  min-height: 1px;
+  pointer-events: none;
+}
+
+.ed-scroller::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.ed-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ed-scroller::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+  border: 3.5px solid transparent;
+  background-clip: padding-box;
+}
+
+.ed-scroller::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+.ed-scroller::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---------------- 极速模式栏 ---------------- */
+.huge-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-paper);
+}
+
+.huge-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 6px 14px 6px 18px;
+  background: var(--bg-paper-2);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.huge-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.huge-wrap.is-indexed .huge-badge {
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+
+.huge-progress {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.huge-spacer {
+  flex: 1 1 auto;
+}
+
+.huge-load-btn {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 500;
+  transition: filter 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+}
+
+.huge-load-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.huge-load-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.huge-load-btn:disabled,
+.huge-load-btn.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.huge-shell {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.huge-wrap.is-searching .huge-bar {
+  box-shadow: inset 0 -2px 0 var(--accent-soft);
+}
+
+/* 极速模式无光标，且不显示选区 */
+.huge-shell .ed-row {
+  font-family: var(--ed-font-family, var(--serif-font));
+}
+
+/* 专注模式：编辑区占满，去掉圆角边界 */
+.app-shell.focus-mode .ed-shell[data-paper-width="medium"],
+.app-shell.focus-mode .ed-shell[data-paper-width="narrow"] {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 1040px) {
+  .ed-shell[data-paper-width="medium"],
+  .ed-shell[data-paper-width="narrow"] {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
