@@ -1,7 +1,7 @@
 {
   "name": "chuanjian-editor",
   "productName": "川笺",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "川笺 · 一张护眼、安静、对超大文本毫无畏惧的本地文字工作台",
   "main": "electron/main.cjs",

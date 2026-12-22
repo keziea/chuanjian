@@ -1,12 +1,98 @@
-; 川笺安装器自定义行为：自选安装位置后自动追加软件专属英文目录 chuanjian-editor。
-; 自定义目录页：浏览选择 E:\ 或 E:\Apps 后，输入框立即显示并最终安装到
-; E:\chuanjian-editor 或 E:\Apps\chuanjian-editor；已位于 chuanjian-editor 目录时不重复追加。
+; 川笺安装器自定义行为：
+; 1) 自选安装位置后自动追加软件专属英文目录 chuanjian-editor。
+; 2) 提供「设为默认文本编辑器」选择页：登记文本格式的打开方式，完成后打开 Windows 默认应用设置页确认。
 ; 目录名与 electron-builder 的 APP_FILENAME / package.json 的 name 保持一致，默认路径不会套两层。
-!ifndef BUILD_UNINSTALLER
-
 !include "nsDialogs.nsh"
 
 !define CHUANJIAN_INSTALL_SUBDIR "chuanjian-editor"
+!define CHUANJIAN_APP_REG "Chuanjian"
+!define CHUANJIAN_PROGID "Chuanjian.Editor"
+
+; 向指定注册表根（HKCU / HKLM）登记川笺的文本文件能力与打开方式。
+; Windows 10/11 只允许由用户在系统界面确认默认程序，这里登记后配合默认应用设置页使用。
+!macro ChuanjianRegExt HIVE EXT
+  WriteRegStr ${HIVE} "Software\Chuanjian\Capabilities\FileAssociations" "${EXT}" "${CHUANJIAN_PROGID}"
+  WriteRegStr ${HIVE} "Software\Classes\${EXT}\OpenWithProgids" "${CHUANJIAN_PROGID}" ""
+  WriteRegStr ${HIVE} "Software\Classes\Applications\川笺.exe\SupportedTypes" "${EXT}" ""
+!macroend
+
+!macro ChuanjianRegisterFileAssociations HIVE
+  WriteRegStr ${HIVE} "Software\RegisteredApplications" "${CHUANJIAN_APP_REG}" "Software\Chuanjian\Capabilities"
+  WriteRegStr ${HIVE} "Software\Chuanjian\Capabilities" "ApplicationName" "川笺"
+  WriteRegStr ${HIVE} "Software\Chuanjian\Capabilities" "ApplicationDescription" "川笺 · 护眼、流畅的本地文本编辑器"
+  WriteRegStr ${HIVE} "Software\Chuanjian\Capabilities" "ApplicationIcon" "$\"$INSTDIR\川笺.exe$\",0"
+
+  WriteRegStr ${HIVE} "Software\Classes\${CHUANJIAN_PROGID}" "" "川笺 文本文档"
+  WriteRegStr ${HIVE} "Software\Classes\${CHUANJIAN_PROGID}" "FriendlyTypeName" "川笺 文本文档"
+  WriteRegStr ${HIVE} "Software\Classes\${CHUANJIAN_PROGID}\DefaultIcon" "" "$\"$INSTDIR\川笺.exe$\",0"
+  WriteRegStr ${HIVE} "Software\Classes\${CHUANJIAN_PROGID}\shell\open\command" "" "$\"$INSTDIR\川笺.exe$\" $\"%1$\""
+
+  WriteRegStr ${HIVE} "Software\Classes\Applications\川笺.exe" "ApplicationName" "川笺"
+  WriteRegStr ${HIVE} "Software\Classes\Applications\川笺.exe" "FriendlyAppName" "川笺"
+  WriteRegStr ${HIVE} "Software\Classes\Applications\川笺.exe\DefaultIcon" "" "$\"$INSTDIR\川笺.exe$\",0"
+  WriteRegStr ${HIVE} "Software\Classes\Applications\川笺.exe\shell\open\command" "" "$\"$INSTDIR\川笺.exe$\" $\"%1$\""
+
+  ; 常见文本 / 文档 / 配置 / 数据格式（共 16 种）；不碰 .bat/.cmd/.html 等可执行或浏览器类扩展。
+  !insertmacro ChuanjianRegExt ${HIVE} ".txt"
+  !insertmacro ChuanjianRegExt ${HIVE} ".text"
+  !insertmacro ChuanjianRegExt ${HIVE} ".log"
+  !insertmacro ChuanjianRegExt ${HIVE} ".md"
+  !insertmacro ChuanjianRegExt ${HIVE} ".markdown"
+  !insertmacro ChuanjianRegExt ${HIVE} ".json"
+  !insertmacro ChuanjianRegExt ${HIVE} ".jsonc"
+  !insertmacro ChuanjianRegExt ${HIVE} ".csv"
+  !insertmacro ChuanjianRegExt ${HIVE} ".tsv"
+  !insertmacro ChuanjianRegExt ${HIVE} ".xml"
+  !insertmacro ChuanjianRegExt ${HIVE} ".ini"
+  !insertmacro ChuanjianRegExt ${HIVE} ".cfg"
+  !insertmacro ChuanjianRegExt ${HIVE} ".conf"
+  !insertmacro ChuanjianRegExt ${HIVE} ".toml"
+  !insertmacro ChuanjianRegExt ${HIVE} ".yaml"
+  !insertmacro ChuanjianRegExt ${HIVE} ".yml"
+!macroend
+
+!macro ChuanjianUnregExt HIVE EXT
+  DeleteRegValue ${HIVE} "Software\Classes\${EXT}\OpenWithProgids" "${CHUANJIAN_PROGID}"
+!macroend
+
+!macro ChuanjianUnregisterFileAssociations HIVE
+  DeleteRegValue ${HIVE} "Software\RegisteredApplications" "${CHUANJIAN_APP_REG}"
+  DeleteRegKey ${HIVE} "Software\Chuanjian"
+  DeleteRegKey ${HIVE} "Software\Classes\${CHUANJIAN_PROGID}"
+  DeleteRegKey ${HIVE} "Software\Classes\Applications\川笺.exe"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".txt"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".text"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".log"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".md"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".markdown"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".json"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".jsonc"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".csv"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".tsv"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".xml"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".ini"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".cfg"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".conf"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".toml"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".yaml"
+  !insertmacro ChuanjianUnregExt ${HIVE} ".yml"
+!macroend
+
+; 安装完成后登记文件能力；如用户在默认程序页选择「设为默认」，退出向导时打开系统默认应用设置页。
+; 文件打开方式与默认程序是当前用户维度，统一写入 HKCU，无需管理员权限也不会影响其它用户。
+!macro customInstall
+  !insertmacro ChuanjianRegisterFileAssociations HKCU
+  StrCmp $ChuanjianSetDefault "1" 0 custom_install_done
+    StrCpy $ChuanjianOpenDefaultSettings "1"
+  custom_install_done:
+!macroend
+
+; 卸载时清理本软件登记的默认程序能力与打开方式（只删自己的 ProgID 值，不影响其它应用）。
+!macro customUnInstall
+  !insertmacro ChuanjianUnregisterFileAssociations HKCU
+!macroend
+
+!ifndef BUILD_UNINSTALLER
 
 ; 用自定义 nsDialogs 目录页替换 MUI 默认目录页，才能在选择后即时刷新输入框。
 !ifdef allowToChangeInstallationDirectory
@@ -16,6 +102,11 @@
 Var /GLOBAL ChuanjianDirEdit
 Var /GLOBAL ChuanjianDirBrowse
 Var /GLOBAL ChuanjianDirUpdating
+Var /GLOBAL ChuanjianAssocYes
+Var /GLOBAL ChuanjianAssocNo
+Var /GLOBAL ChuanjianAssocInited
+Var /GLOBAL ChuanjianSetDefault
+Var /GLOBAL ChuanjianOpenDefaultSettings
 
 ; 输入：栈顶为待规范化的目录；输出：栈顶为追加 chuanjian-editor 子目录后的目录。
 ; 内部使用 $0–$4，调用方需自行压栈保护。
@@ -215,6 +306,78 @@ Function ChuanjianDirectoryLeave
   Pop $0
 FunctionEnd
 
+; 「默认文本编辑器」选择页：两个单选按钮，安装后自动打开系统默认应用设置页确认。
+Function ChuanjianAssocCreate
+  Push $0
+  GetDlgItem $0 $HWNDPARENT 1037
+  StrCmp $0 0 assoc_header_done
+  SendMessage $0 0x000C 0 "STR:设为默认文本编辑器"
+  GetDlgItem $0 $HWNDPARENT 1038
+  SendMessage $0 0x000C 0 "STR:让 TXT、LOG、MD 等文本文件默认用川笺打开。"
+  assoc_header_done:
+  Pop $0
+
+  nsDialogs::Create 1018
+  Pop $0
+  StrCmp $0 error 0 +2
+    Abort
+
+  ${NSD_CreateGroupBox} 0 0 100% 132u "默认文本编辑器"
+  Pop $0
+  ${NSD_CreateRadioButton} 10u 15u 94% 12u "设为默认文本编辑器（推荐）"
+  Pop $ChuanjianAssocYes
+  ${NSD_CreateLabel} 20u 28u 86% 34u "安装时登记 TXT / LOG / MD / JSON / CSV / XML / INI / YAML 等 16 种常见文本格式；以后双击文本文件即可优先用川笺打开。"
+  Pop $0
+  ${NSD_CreateRadioButton} 10u 63u 94% 12u "暂不设为默认（保持现有默认程序）"
+  Pop $ChuanjianAssocNo
+  ${NSD_CreateLabel} 20u 76u 86% 23u "保持现有默认程序不变；川笺仍会出现在右键「打开方式」里，之后可随时再设。"
+  Pop $0
+  ${NSD_CreateLabel} 10u 100u 94% 28u "提示：Windows 10/11 为防篡改，默认程序必须由你在系统界面确认一次。选择「设为默认」后，点「完成」会自动打开系统「默认应用」中的川笺页面。"
+  Pop $0
+
+  StrCmp $ChuanjianAssocInited "1" 0 assoc_init_yes
+  StrCmp $ChuanjianSetDefault "0" 0 assoc_restore_yes
+    ${NSD_SetState} $ChuanjianAssocYes 0
+    ${NSD_SetState} $ChuanjianAssocNo 1
+    Goto assoc_show
+  assoc_restore_yes:
+    ${NSD_SetState} $ChuanjianAssocYes 1
+    ${NSD_SetState} $ChuanjianAssocNo 0
+    Goto assoc_show
+  assoc_init_yes:
+    StrCpy $ChuanjianAssocInited "1"
+    StrCpy $ChuanjianSetDefault "1"
+    ${NSD_SetState} $ChuanjianAssocYes 1
+    ${NSD_SetState} $ChuanjianAssocNo 0
+  assoc_show:
+  nsDialogs::Show
+FunctionEnd
+
+Function ChuanjianAssocLeave
+  Push $0
+  ${NSD_GetState} $ChuanjianAssocYes $0
+  StrCmp $0 "1" 0 assoc_leave_no
+    StrCpy $ChuanjianSetDefault "1"
+    Goto assoc_leave_done
+  assoc_leave_no:
+    StrCpy $ChuanjianSetDefault "0"
+  assoc_leave_done:
+  StrCpy $ChuanjianAssocYes 0
+  StrCpy $ChuanjianAssocNo 0
+  Pop $0
+FunctionEnd
+
+; 向导关闭时（用户点「完成」）打开 Windows 默认应用里的川笺页面。
+Function .onGUIEnd
+  StrCmp $ChuanjianOpenDefaultSettings "1" 0 gui_end_done
+  StrCpy $ChuanjianOpenDefaultSettings "0"
+  Push $0
+  StrCpy $0 "ms-settings:defaultapps?registeredAppUser=${CHUANJIAN_APP_REG}"
+  ExecShell "open" "$0"
+  Pop $0
+  gui_end_done:
+FunctionEnd
+
 ; 在静默安装或任何非页面路径下，安装开始前再兜底规范化一次 $INSTDIR。
 Function instFilesPre
   Push $0
@@ -236,6 +399,7 @@ FunctionEnd
 
 !macro customPageAfterChangeDir
   Page custom ChuanjianDirectoryCreate ChuanjianDirectoryLeave
+  Page custom ChuanjianAssocCreate ChuanjianAssocLeave
   !define MUI_PAGE_CUSTOMFUNCTION_PRE instFilesPre
 !macroend
 
