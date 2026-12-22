@@ -3,23 +3,23 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/keziea/chuanjian/releases/download/v1.0.0/Chuanjian-Setup-1.0.0.exe"><img src="docs/assets/readme/download-setup.png" alt="下载安装版 Chuanjian-Setup-1.0.0.exe（82.6 MB）" width="49%"></a>
-  <a href="https://github.com/keziea/chuanjian/releases/download/v1.0.0/Chuanjian-1.0.0-Portable.7z"><img src="docs/assets/readme/download-portable.png" alt="下载压缩包 Chuanjian-1.0.0-Portable.7z（75.4 MB）" width="49%"></a>
+  <a href="https://github.com/keziea/chuanjian/releases/download/v1.0.1/Chuanjian-Setup-1.0.1.exe"><img src="docs/assets/readme/download-setup.png" alt="下载安装版 Chuanjian-Setup-1.0.1.exe（82.6 MB）" width="49%"></a>
+  <a href="https://github.com/keziea/chuanjian/releases/download/v1.0.1/Chuanjian-1.0.1-Portable.7z"><img src="docs/assets/readme/download-portable.png" alt="下载压缩包 Chuanjian-1.0.1-Portable.7z（75.4 MB）" width="49%"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/keziea/chuanjian/releases/download/v1.0.0/Chuanjian-Setup-1.0.0.exe"><b>立即下载安装版（.exe · 82.6 MB）</b></a>
+  <a href="https://github.com/keziea/chuanjian/releases/download/v1.0.1/Chuanjian-Setup-1.0.1.exe"><b>立即下载安装版（.exe · 82.6 MB）</b></a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://github.com/keziea/chuanjian/releases/download/v1.0.0/Chuanjian-1.0.0-Portable.7z"><b>立即下载压缩包（.7z · 75.4 MB）</b></a>
+  <a href="https://github.com/keziea/chuanjian/releases/download/v1.0.1/Chuanjian-1.0.1-Portable.7z"><b>立即下载压缩包（.7z · 75.4 MB）</b></a>
 </p>
 
-<p align="center"><b>V1.0.0 首发</b> · Windows 10 / 11 x64 · 完全离线 · 本地优先 · MIT</p>
+<p align="center"><b>V1.0.1 正式版</b> · Windows 10 / 11 x64 · 完全离线 · 本地优先 · MIT</p>
 
 > **点击上方两张卡片即可直接下载。**
-> **安装版**：双击按向导安装，可自选安装位置，自动创建桌面与开始菜单快捷方式，带卸载程序。
-> **压缩包**：免安装绿色版（`.7z`），解压到任意文件夹，打开 `川笺-1.0.0-绿色版\川笺.exe` 即用，不写注册表。
+> **安装版**：双击按向导安装，可自选安装位置；选择父目录后会自动追加专属英文子目录 `chuanjian-editor`（例如选 `E:\` 即装到 `E:\chuanjian-editor`，选 `E:\Apps` 即装到 `E:\Apps\chuanjian-editor`），并自动创建桌面与开始菜单快捷方式，带卸载程序。
+> **压缩包**：免安装绿色版（`.7z`），解压到任意文件夹，打开 `川笺-1.0.1-绿色版\川笺.exe` 即用，不写注册表。
 >
-> 两个文件托管在 [GitHub 发行版 v1.0.0](https://github.com/keziea/chuanjian/releases/tag/v1.0.0)；若卡片未加载，可用上面的文字链接。安装包尚未购买 Windows 代码签名证书，首次运行可能出现 SmartScreen 提示，请点「更多信息 → 仍要运行」。
+> 两个文件托管在 [GitHub 发行版 v1.0.1](https://github.com/keziea/chuanjian/releases/tag/v1.0.1)；若卡片未加载，可用上面的文字链接。安装包尚未购买 Windows 代码签名证书，首次运行可能出现 SmartScreen 提示，请点「更多信息 → 仍要运行」。
 
 ---
 
@@ -144,23 +144,23 @@
 
 ### 方式一：安装版（推荐）
 
-1. 点击上方橙色 **「下载安装版」** 卡片，下载 `Chuanjian-Setup-1.0.0.exe`。
-2. 双击运行，按向导选择安装目录（可自选任意文件夹），安装程序会在其中创建独立目录并生成桌面与开始菜单快捷方式。
+1. 点击上方橙色 **「下载安装版」** 卡片，下载 `Chuanjian-Setup-1.0.1.exe`。
+2. 双击运行，按向导选择安装位置：点「浏览...」选父目录（或直接输入路径），川笺会自动在末尾追加专属英文子目录 `chuanjian-editor`，例如选 `E:\` → `E:\chuanjian-editor`、选 `E:\Apps` → `E:\Apps\chuanjian-editor`；已包含该子目录时不会重复追加。确认后安装程序会生成桌面与开始菜单快捷方式。
 3. 若出现 Windows SmartScreen 提示：点「更多信息」→「仍要运行」。安装包未购买代码签名证书，属正常现象。
 4. 卸载可在「设置 → 应用」或安装目录中的卸载程序完成；卸载不会删除 `%APPDATA%\川笺` 里的个人设置与草稿。
 
 ### 方式二：绿色压缩包（免安装）
 
-1. 点击上方绿色 **「下载压缩包」** 卡片，下载 `Chuanjian-1.0.0-Portable.7z`（需要 7-Zip / Bandizip / Windows 11 自带解压）。
-2. 解压到任意文件夹，得到 `川笺-1.0.0-绿色版\` 目录。
+1. 点击上方绿色 **「下载压缩包」** 卡片，下载 `Chuanjian-1.0.1-Portable.7z`（需要 7-Zip / Bandizip / Windows 11 自带解压）。
+2. 解压到任意文件夹，得到 `川笺-1.0.1-绿色版\` 目录。
 3. 双击目录里的 `川笺.exe` 即用，不写注册表。
 
 ### 文件校验
 
 | 文件 | 大小 | SHA-256 |
 |---|---|---|
-| `Chuanjian-Setup-1.0.0.exe` | 82.6 MB | `c10b5731d87062110165112e2899c88564a0adeb9ece8a8846efd65a2bb3440d` |
-| `Chuanjian-1.0.0-Portable.7z` | 75.4 MB | `9b40beb5ac3e3f3e69e0ed74ae93e14d0d70180af8b03f5d1b25630c08c7561a` |
+| `Chuanjian-Setup-1.0.1.exe` | 82.6 MB | `f920f5e5e1fbcf07103dd1d94bb1aba9603d78d2399792bbc22fb5caea46f545` |
+| `Chuanjian-1.0.1-Portable.7z` | 75.4 MB | `7b686322abf30e406155fb367827b685c75528bbe0ed2b4da5c856d745b5e72a` |
 
 ## 快捷键
 
@@ -175,6 +175,22 @@
 | 自动换行 / 预览 / 侧栏 / 专注模式 | `Alt+Z` / `Ctrl+E` / `Ctrl+B` / `Ctrl+Shift+F` |
 
 ## 更新历史
+
+### V1.0.1 · 2026-12-22 · 安装目录自动追加专属子目录
+
+**新增：安装路径自动规范化**
+
+- 安装向导新增「选择安装位置」页：点「浏览...」选择父目录后，输入框立刻显示完整最终安装路径——`E:\` → `E:\chuanjian-editor`，`E:\Apps` → `E:\Apps\chuanjian-editor`。
+- 手动输入盘符根目录也会即时补全；若路径末尾已经带有 `chuanjian-editor`，不会重复套一层。
+- 最终文件确实安装到 `<所选目录>\chuanjian-editor`，卸载与快捷方式同步指向该目录。
+- 重做目录页排版：独立「安装位置」分组、简短说明、路径输入框、「浏览...」按钮与两行示例。
+
+**发行文件**
+
+| 文件 | 大小 | SHA-256 |
+|---|---|---|
+| `Chuanjian-Setup-1.0.1.exe` | 82.6 MB | `f920f5e5e1fbcf07103dd1d94bb1aba9603d78d2399792bbc22fb5caea46f545` |
+| `Chuanjian-1.0.1-Portable.7z` | 75.4 MB | `7b686322abf30e406155fb367827b685c75528bbe0ed2b4da5c856d745b5e72a` |
 
 ### V1.0.0 · 2026-12-22 · 首次发布
 
